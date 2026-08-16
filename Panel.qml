@@ -390,14 +390,17 @@ Panel {
           }
 
           ScrollView {
+            id: bodyScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            contentWidth: availableWidth
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
             Text {
-              width: Math.max(1, parent.width)
+              id: bodyText
+              width: bodyScroll.availableWidth
               text: root.messageLoading ? "Loading message..." : root.selectedBody
               color: root.foreground
               font.family: root.fontFamily
