@@ -39,6 +39,7 @@ Panel {
   readonly property string selectedSubject: selectedMessage ? String(selectedMessage.subject || "Message") : ""
   readonly property string selectedFrom: selectedMessage ? String(selectedMessage.from || "") : ""
   readonly property string selectedDate: selectedMessage ? String(selectedMessage.date || "") : ""
+  readonly property bool configured: root.gmailService ? root.gmailService.configured === true : false
 
   implicitWidth: Style.space(900)
   implicitHeight: Style.space(560)
@@ -86,6 +87,24 @@ Panel {
     gmailService.selectMessage(message.id)
   }
 
+  function syncCredentialFields() {
+    emailField.text = String(settings.email || "")
+    passwordField.text = String(settings.appPassword || "")
+  }
+
+  function saveCredentials() {
+    if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") {
+      if (gmailService) gmailService.lastError = "Could not save Gmail settings."
+      return
+    }
+    var next = {}
+    for (var key in settings) if (key !== "id") next[key] = settings[key]
+    next.email = String(emailField.text || "").trim()
+    next.appPassword = String(passwordField.text || "").trim()
+    root.bar.shell.updateEntryInline(root.moduleName, next)
+    Qt.callLater(function() { root.refresh() })
+  }
+
   onOpenedChanged: {
     if (opened && gmailService && gmailService.messages && gmailService.messages.length > 0
         && (!gmailService.selectedMessageId || gmailService.selectedMessageId === "")) {
@@ -94,11 +113,17 @@ Panel {
   }
 
   onGmailServiceChanged: {
+    syncCredentialFields()
     if (opened && gmailService && gmailService.messages && gmailService.messages.length > 0
         && (!gmailService.selectedMessageId || gmailService.selectedMessageId === "")) {
       gmailService.selectMessage(gmailService.messages[0].id)
     }
   }
+
+  onSettingsChanged: syncCredentialFields()
+
+  TextField { id: emailField; visible: false }
+  TextField { id: passwordField; visible: false; password: true }
 
   KeyboardPanel {
     id: panel
@@ -157,6 +182,51 @@ Panel {
       Button {
         text: "Open Gmail"
         onClicked: root.openInbox()
+      }
+    }
+
+    Frame {
+      Layout.fillWidth: true
+      visible: !root.configured
+
+      ColumnLayout {
+        anchors.fill: parent
+        spacing: Style.spacing.sm
+
+        Text {
+          text: "First setup: use a Gmail app password (not your normal password)."
+          color: root.dim
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+          wrapMode: Text.WordWrap
+        }
+
+        RowLayout {
+          Layout.fillWidth: true
+          TextField {
+            id: visibleEmailField
+            Layout.fillWidth: true
+            text: emailField.text
+            placeholderText: "Gmail address"
+            foreground: root.foreground
+            font.family: root.fontFamily
+            onTextChanged: emailField.text = text
+          }
+          TextField {
+            id: visiblePasswordField
+            Layout.fillWidth: true
+            text: passwordField.text
+            password: true
+            placeholderText: "App password"
+            foreground: root.foreground
+            font.family: root.fontFamily
+            onTextChanged: passwordField.text = text
+          }
+          Button {
+            text: "Save"
+            onClicked: root.saveCredentials()
+          }
+        }
       }
     }
 
