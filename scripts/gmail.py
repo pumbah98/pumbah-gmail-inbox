@@ -104,14 +104,19 @@ def fetch_message(client: imaplib.IMAP4_SSL, uid: bytes, full: bool = False) -> 
     if full:
         html_body = ""
         if message.is_multipart():
+            plain_body = ""
             for part in message.walk():
                 if part.get_content_type() == "text/plain" and not part.get("Content-Disposition", "").startswith("attachment"):
-                    body = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", errors="replace")
-                    break
+                    payload = part.get_payload(decode=True)
+                    if isinstance(payload, bytes) and not plain_body:
+                        plain_body = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
                 if part.get_content_type() == "text/html" and not html_body:
                     payload = part.get_payload(decode=True)
                     if isinstance(payload, bytes):
                         html_body = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+            body = plain_body
+            if len(body.strip()) < 40 and html_body:
+                body = html_to_text(html_body)
         else:
             payload = message.get_payload(decode=True)
             if isinstance(payload, bytes):

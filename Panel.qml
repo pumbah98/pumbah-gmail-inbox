@@ -349,24 +349,31 @@ Panel {
           spacing: Style.spacing.sm
 
           Text {
+            Layout.fillWidth: true
             text: root.selectedSubject !== "" ? root.selectedSubject : "Select a message"
             color: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.title
             font.bold: true
             wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
           }
 
           Text {
+            Layout.fillWidth: true
             visible: root.selectedFrom !== ""
             text: root.selectedFrom
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
             wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
           }
 
           Text {
+            Layout.fillWidth: true
             visible: root.selectedDate !== ""
             text: root.selectedDate
             color: root.dim
