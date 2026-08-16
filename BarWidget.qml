@@ -103,7 +103,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.badge === "" ? root.icon : (root.icon + " " + root.badge)
+    text: root.icon
     hasVisualContent: text !== ""
     fixedWidth: root.bar && root.bar.vertical ? -1 : Style.space(28)
     fixedHeight: root.bar && root.bar.vertical ? Style.space(26) : -1

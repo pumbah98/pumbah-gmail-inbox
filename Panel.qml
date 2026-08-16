@@ -41,7 +41,7 @@ Panel {
   readonly property string selectedDate: selectedMessage ? String(selectedMessage.date || "") : ""
   readonly property bool configured: root.gmailService ? root.gmailService.configured === true : false
 
-  implicitWidth: Style.space(720)
+  implicitWidth: Style.space(1200)
   implicitHeight: Style.space(460)
 
   function open() {
@@ -132,7 +132,9 @@ Panel {
     bar: root.bar
     open: root.opened
     centerOnBar: true
-    contentWidth: root.implicitWidth
+    contentWidth: root.bar && root.bar.width > 0
+      ? Math.min(root.implicitWidth, root.bar.width - Style.space(20))
+      : root.implicitWidth
     contentHeight: root.implicitHeight
 
     ColumnLayout {
@@ -251,7 +253,7 @@ Panel {
       spacing: Style.spacing.md
 
       Frame {
-        Layout.preferredWidth: Style.space(340)
+        Layout.preferredWidth: Style.space(510)
         Layout.fillHeight: true
 
         ColumnLayout {
@@ -259,7 +261,7 @@ Panel {
           spacing: Style.spacing.sm
 
           Text {
-            text: root.authenticated ? (root.unreadCount + " unread") : "Inbox"
+            text: "Inbox"
             color: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
