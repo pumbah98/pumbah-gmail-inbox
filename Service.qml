@@ -218,7 +218,6 @@ Item {
   }
 
   function login() {
-    if (busy) return
     busy = true
     runHelper([
       "login",

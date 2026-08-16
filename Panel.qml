@@ -177,11 +177,11 @@ Panel {
 
       Button {
         text: root.authenticated ? "Logout" : "Login"
-        enabled: !root.busy
+        enabled: root.authenticated || !root.busy
         onClicked: root.authenticated ? root.logout() : root.login()
         MouseArea {
           anchors.fill: parent
-          enabled: !root.busy
+          enabled: root.authenticated || !root.busy
           onClicked: root.authenticated ? root.logout() : root.login()
         }
       }
