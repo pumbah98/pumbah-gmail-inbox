@@ -1,0 +1,338 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Ui
+
+Panel {
+  id: root
+
+  moduleName: "pumbah.gmail"
+  ipcTarget: ""
+  manageIpc: false
+
+  property var gmailService: null
+  property var hostWidget: null
+  property var anchorItem: null
+  property var settings: ({})
+
+  readonly property color foreground: bar ? bar.foreground : Color.foreground
+  readonly property color background: bar ? bar.background : Color.background
+  readonly property color accent: bar ? bar.urgent : Color.accent
+  readonly property color dim: Qt.darker(foreground, 1.5)
+  readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
+
+  readonly property bool authenticated: gmailService ? gmailService.authenticated === true : false
+  readonly property int unreadCount: gmailService ? gmailService.unreadCount : 0
+  readonly property string accountEmail: gmailService ? String(gmailService.accountEmail || "") : ""
+  readonly property string errorText: gmailService ? String(gmailService.lastError || "") : ""
+  readonly property bool busy: gmailService ? gmailService.busy === true : false
+  readonly property bool messageLoading: gmailService ? gmailService.messageLoading === true : false
+  readonly property var messages: gmailService ? gmailService.messages : []
+  readonly property var selectedMessage: gmailService ? gmailService.selectedMessage : null
+  readonly property string summary: gmailService ? gmailService.summaryText() : "Gmail Inbox"
+  readonly property string selectedBody: selectedMessage ? String(selectedMessage.body || selectedMessage.snippet || "") : ""
+  readonly property string selectedSubject: selectedMessage ? String(selectedMessage.subject || "Message") : ""
+  readonly property string selectedFrom: selectedMessage ? String(selectedMessage.from || "") : ""
+  readonly property string selectedDate: selectedMessage ? String(selectedMessage.date || "") : ""
+
+  implicitWidth: Style.space(900)
+  implicitHeight: Style.space(560)
+
+  function open() {
+    root.controller.show()
+  }
+
+  function close() {
+    root.controller.hide()
+  }
+
+  function toggle() {
+    if (root.opened) root.close()
+    else root.open()
+  }
+
+  function refresh() {
+    if (gmailService && typeof gmailService.refresh === "function") gmailService.refresh()
+  }
+
+  function login() {
+    if (gmailService && typeof gmailService.login === "function") gmailService.login()
+  }
+
+  function logout() {
+    if (gmailService && typeof gmailService.logout === "function") gmailService.logout()
+  }
+
+  function openInbox() {
+    if (gmailService && typeof gmailService.openInbox === "function") gmailService.openInbox()
+  }
+
+  function openSelectedInBrowser() {
+    if (gmailService && typeof gmailService.openSelectedInBrowser === "function") gmailService.openSelectedInBrowser()
+  }
+
+  function markSelectedRead() {
+    if (gmailService && gmailService.selectedMessageId)
+      gmailService.markRead(gmailService.selectedMessageId)
+  }
+
+  function selectMessage(message) {
+    if (!gmailService || !message) return
+    gmailService.selectMessage(message.id)
+  }
+
+  onOpenedChanged: {
+    if (opened && gmailService && gmailService.messages && gmailService.messages.length > 0
+        && (!gmailService.selectedMessageId || gmailService.selectedMessageId === "")) {
+      gmailService.selectMessage(gmailService.messages[0].id)
+    }
+  }
+
+  onGmailServiceChanged: {
+    if (opened && gmailService && gmailService.messages && gmailService.messages.length > 0
+        && (!gmailService.selectedMessageId || gmailService.selectedMessageId === "")) {
+      gmailService.selectMessage(gmailService.messages[0].id)
+    }
+  }
+
+  ColumnLayout {
+    anchors.fill: parent
+    spacing: Style.spacing.md
+
+    RowLayout {
+      Layout.fillWidth: true
+      spacing: Style.spacing.md
+
+      ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 2
+
+        Text {
+          text: "Gmail Inbox"
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.title
+          font.bold: true
+        }
+
+        Text {
+          text: root.authenticated
+            ? (root.accountEmail !== "" ? root.accountEmail : "Connected")
+            : "Not signed in"
+          color: root.dim
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.body
+        }
+      }
+
+      Item { Layout.fillWidth: true }
+
+      Button {
+        text: "Refresh"
+        enabled: !root.busy
+        onClicked: root.refresh()
+      }
+
+      Button {
+        text: root.authenticated ? "Logout" : "Login"
+        enabled: !root.busy
+        onClicked: root.authenticated ? root.logout() : root.login()
+      }
+
+      Button {
+        text: "Open Gmail"
+        onClicked: root.openInbox()
+      }
+    }
+
+    Rectangle {
+      Layout.fillWidth: true
+      Layout.preferredHeight: 1
+      color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
+    }
+
+    RowLayout {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      spacing: Style.spacing.md
+
+      Frame {
+        Layout.preferredWidth: Style.space(340)
+        Layout.fillHeight: true
+
+        ColumnLayout {
+          anchors.fill: parent
+          spacing: Style.spacing.sm
+
+          Text {
+            text: root.authenticated ? (root.unreadCount + " unread") : "Inbox"
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.body
+            font.bold: true
+          }
+
+          ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+
+            Column {
+              width: parent.width
+              spacing: Style.spacing.sm
+
+              Repeater {
+                model: root.messages
+
+                delegate: Button {
+                  required property var modelData
+                  width: parent.width
+                  checkable: true
+                  checked: root.gmailService && root.gmailService.selectedMessageId === String(modelData.id || "")
+                  text: (modelData.from || modelData.subject || "Message")
+                    + (modelData.subject ? "\n" + modelData.subject : "")
+                  onClicked: root.selectMessage(modelData)
+
+                  contentItem: Column {
+                    anchors.fill: parent
+                    spacing: 2
+
+                    Text {
+                      text: modelData.from || "Unknown sender"
+                      color: checked ? root.accent : root.foreground
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.body
+                      elide: Text.ElideRight
+                    }
+
+                    Text {
+                      text: modelData.subject || "(no subject)"
+                      color: root.dim
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.caption
+                      elide: Text.ElideRight
+                    }
+
+                    Text {
+                      text: modelData.snippet || ""
+                      color: root.dim
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.caption
+                      elide: Text.ElideRight
+                      maximumLineCount: 2
+                      wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    }
+                  }
+                }
+              }
+
+              Text {
+                visible: root.messages.length === 0 && root.authenticated
+                text: root.busy ? "Loading..." : "No messages matched your query."
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+              }
+
+              Text {
+                visible: !root.authenticated
+                text: "Configure a Google OAuth client ID, then sign in."
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+                wrapMode: Text.WordWrap
+              }
+            }
+          }
+        }
+      }
+
+      Frame {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        ColumnLayout {
+          anchors.fill: parent
+          spacing: Style.spacing.sm
+
+          Text {
+            text: root.selectedSubject !== "" ? root.selectedSubject : "Select a message"
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.title
+            font.bold: true
+            wrapMode: Text.WordWrap
+          }
+
+          Text {
+            visible: root.selectedFrom !== ""
+            text: root.selectedFrom
+            color: root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.body
+            wrapMode: Text.WordWrap
+          }
+
+          Text {
+            visible: root.selectedDate !== ""
+            text: root.selectedDate
+            color: root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+          }
+
+          Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
+          }
+
+          ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+
+            Text {
+              width: parent.width
+              text: root.messageLoading ? "Loading message..." : root.selectedBody
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.body
+              wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+              textFormat: Text.PlainText
+            }
+          }
+
+          RowLayout {
+            Layout.fillWidth: true
+
+            Text {
+              Layout.fillWidth: true
+              text: root.errorText
+              color: "#ef4444"
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.WordWrap
+            }
+
+            Button {
+              text: "Open"
+              enabled: root.selectedBody !== ""
+              onClicked: root.openSelectedInBrowser()
+            }
+
+            Button {
+              text: "Mark read"
+              enabled: root.gmailService && root.gmailService.selectedMessageId !== ""
+              onClicked: root.markSelectedRead()
+            }
+          }
+        }
+      }
+    }
+  }
+}

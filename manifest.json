@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "pumbah.gmail",
+  "name": "Gmail Inbox",
+  "version": "0.1.0",
+  "author": "pumbah",
+  "license": "MIT",
+  "description": "Google Gmail login, unread notifications, and inbox preview for Omarchy 4.",
+  "keywords": [
+    "gmail",
+    "mail",
+    "email",
+    "notifications",
+    "inbox",
+    "oauth",
+    "quickshell",
+    "quattro"
+  ],
+  "kinds": [
+    "bar-widget",
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "Gmail Inbox",
+    "description": "Unread mail badge, desktop notifications, and message preview",
+    "category": "Productivity",
+    "defaultSection": "right",
+    "allowMultiple": false,
+    "defaults": {
+      "pollIntervalSec": 300,
+      "maxMessages": 10,
+      "query": "in:inbox is:unread",
+      "notifyNewMail": true,
+      "clientId": "",
+      "clientSecret": ""
+    },
+    "schema": [
+      {
+        "key": "pollIntervalSec",
+        "type": "integer",
+        "label": "Poll interval (seconds)",
+        "min": 30,
+        "max": 3600,
+        "step": 30,
+        "defaultValue": 300
+      },
+      {
+        "key": "maxMessages",
+        "type": "integer",
+        "label": "Messages to load",
+        "min": 5,
+        "max": 50,
+        "step": 1,
+        "defaultValue": 10
+      },
+      {
+        "key": "query",
+        "type": "string",
+        "label": "Gmail query",
+        "defaultValue": "in:inbox is:unread"
+      },
+      {
+        "key": "notifyNewMail",
+        "type": "boolean",
+        "label": "Desktop notifications for new mail",
+        "defaultValue": true
+      },
+      {
+        "key": "clientId",
+        "type": "string",
+        "label": "Google OAuth client ID",
+        "defaultValue": ""
+      },
+      {
+        "key": "clientSecret",
+        "type": "string",
+        "label": "Google OAuth client secret",
+        "defaultValue": ""
+      }
+    ]
+  }
+}

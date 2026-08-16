@@ -1,0 +1,10 @@
+*.qmlc
+*.jsc
+__pycache__/
+*.py[cod]
+
+# OAuth state is stored outside this plugin, but never commit local credentials.
+state.json
+credentials.json
+token.json
+
