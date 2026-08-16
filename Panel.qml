@@ -253,7 +253,7 @@ Panel {
       spacing: Style.spacing.md
 
       Frame {
-        Layout.preferredWidth: Style.space(510)
+        Layout.preferredWidth: Style.space(340)
         Layout.fillHeight: true
 
         ColumnLayout {
@@ -358,7 +358,7 @@ Panel {
             font.pixelSize: Style.font.title
             font.bold: true
             wrapMode: Text.WordWrap
-            maximumLineCount: 2
+            maximumLineCount: 1
             elide: Text.ElideRight
           }
 
@@ -370,7 +370,7 @@ Panel {
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
             wrapMode: Text.WordWrap
-            maximumLineCount: 2
+            maximumLineCount: 1
             elide: Text.ElideRight
           }
 
