@@ -41,8 +41,8 @@ Panel {
   readonly property string selectedDate: selectedMessage ? String(selectedMessage.date || "") : ""
   readonly property bool configured: root.gmailService ? root.gmailService.configured === true : false
 
-  implicitWidth: Style.space(900)
-  implicitHeight: Style.space(560)
+  implicitWidth: Style.space(720)
+  implicitHeight: Style.space(460)
 
   function open() {
     root.controller.show()
@@ -278,12 +278,43 @@ Panel {
               Repeater {
                 model: root.messages
 
-                delegate: Button {
+                delegate: Rectangle {
                   required property var modelData
                   width: parent.width
-                  text: (modelData.from || modelData.subject || "Message")
-                    + (modelData.subject ? "\n" + modelData.subject : "")
-                  onClicked: root.selectMessage(modelData)
+                  height: Style.space(52)
+                  radius: Style.cornerRadius
+                  color: root.selectedMessageId === String(modelData.id || "")
+                    ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.16)
+                    : "transparent"
+
+                  Column {
+                    anchors.fill: parent
+                    anchors.margins: Style.spacing.sm
+                    spacing: 2
+
+                    Text {
+                      width: parent.width
+                      text: modelData.from || "Unknown sender"
+                      color: root.foreground
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.body
+                      elide: Text.ElideRight
+                    }
+
+                    Text {
+                      width: parent.width
+                      text: modelData.subject || "(no subject)"
+                      color: root.dim
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.caption
+                      elide: Text.ElideRight
+                    }
+                  }
+
+                  MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.selectMessage(modelData)
+                  }
 
                 }
               }
@@ -298,7 +329,7 @@ Panel {
 
               Text {
                 visible: !root.authenticated
-                text: "Configure a Google OAuth client ID, then sign in."
+                text: "Configure your Gmail address and app password, then sign in."
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.body

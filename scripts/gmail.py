@@ -11,6 +11,7 @@ import argparse
 import email
 import email.header
 import email.utils
+import html as html_lib
 import imaplib
 import json
 import re
@@ -53,6 +54,15 @@ def decode_header(value: Optional[str]) -> str:
     return "".join(result)
 
 
+def html_to_text(value: str) -> str:
+    value = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", value)
+    value = re.sub(r"(?i)<br\s*/?>", "\n", value)
+    value = re.sub(r"(?i)</(p|div|li|tr|h[1-6])\s*>", "\n", value)
+    value = re.sub(r"<[^>]+>", " ", value)
+    value = html_lib.unescape(value)
+    return re.sub(r"[ \t]+", " ", re.sub(r"\n{3,}", "\n\n", value)).strip()
+
+
 def connect(args: argparse.Namespace) -> imaplib.IMAP4_SSL:
     if not args.email or not args.password:
         raise RuntimeError("Set your Gmail address and app password first")
@@ -92,15 +102,23 @@ def fetch_message(client: imaplib.IMAP4_SSL, uid: bytes, full: bool = False) -> 
     message = email.message_from_bytes(raw)
     body = ""
     if full:
+        html_body = ""
         if message.is_multipart():
             for part in message.walk():
                 if part.get_content_type() == "text/plain" and not part.get("Content-Disposition", "").startswith("attachment"):
                     body = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", errors="replace")
                     break
+                if part.get_content_type() == "text/html" and not html_body:
+                    payload = part.get_payload(decode=True)
+                    if isinstance(payload, bytes):
+                        html_body = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
         else:
             payload = message.get_payload(decode=True)
             if isinstance(payload, bytes):
-                body = payload.decode(message.get_content_charset() or "utf-8", errors="replace")
+                raw_body = payload.decode(message.get_content_charset() or "utf-8", errors="replace")
+                body = raw_body if message.get_content_type() == "text/plain" else html_to_text(raw_body)
+        if not body and html_body:
+            body = html_to_text(html_body)
     sender = decode_header(message.get("From") or message.get("Reply-To"))
     subject = decode_header(message.get("Subject")) or "(no subject)"
     date = decode_header(message.get("Date") or message.get("Received"))
