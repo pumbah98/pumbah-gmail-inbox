@@ -18,6 +18,7 @@ Panel {
   property var hostWidget: null
   property var anchorItem: null
   property var settings: ({})
+  readonly property var barIdentity: hostWidget || root
 
   readonly property color foreground: bar ? bar.foreground : Color.foreground
   readonly property color background: bar ? bar.background : Color.background
@@ -99,9 +100,19 @@ Panel {
     }
   }
 
-  ColumnLayout {
-    anchors.fill: parent
-    spacing: Style.spacing.md
+  KeyboardPanel {
+    id: panel
+    anchorItem: root.anchorItem
+    owner: root.barIdentity
+    bar: root.bar
+    open: root.opened
+    centerOnBar: true
+    contentWidth: root.implicitWidth
+    contentHeight: root.implicitHeight
+
+    ColumnLayout {
+      anchors.fill: parent
+      spacing: Style.spacing.md
 
     RowLayout {
       Layout.fillWidth: true
@@ -301,6 +312,7 @@ Panel {
           }
         }
       }
+    }
     }
   }
 }
