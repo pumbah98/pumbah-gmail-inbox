@@ -12,7 +12,7 @@
     "email",
     "notifications",
     "inbox",
-    "oauth",
+    "imap",
     "quickshell",
     "quattro"
   ],
@@ -36,8 +36,8 @@
       "maxMessages": 10,
       "query": "in:inbox is:unread",
       "notifyNewMail": true,
-      "clientId": "",
-      "clientSecret": ""
+      "email": "",
+      "appPassword": ""
     },
     "schema": [
       {
@@ -71,15 +71,15 @@
         "defaultValue": true
       },
       {
-        "key": "clientId",
+        "key": "email",
         "type": "string",
-        "label": "Google OAuth client ID",
+        "label": "Gmail address",
         "defaultValue": ""
       },
       {
-        "key": "clientSecret",
+        "key": "appPassword",
         "type": "string",
-        "label": "Google OAuth client secret",
+        "label": "Gmail app password",
         "defaultValue": ""
       }
     ]

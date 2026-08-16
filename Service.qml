@@ -23,8 +23,8 @@ Item {
   property int pollIntervalSec: 300
   property int maxMessages: 10
   property string query: "in:inbox is:unread"
-  property string clientId: ""
-  property string clientSecret: ""
+  property string email: ""
+  property string appPassword: ""
   property string accountEmail: ""
   property string lastError: ""
   property int unreadCount: 0
@@ -90,8 +90,8 @@ Item {
       maxMessages: 10,
       query: "in:inbox is:unread",
       notifyNewMail: true,
-      clientId: "",
-      clientSecret: ""
+      email: "",
+      appPassword: ""
     }
     if (settings) {
       for (var key in settings) {
@@ -104,9 +104,9 @@ Item {
     maxMessages = intValue(merged.maxMessages, 10, 5, 50)
     query = String(merged.query || "in:inbox is:unread")
     notifyNewMail = boolValue(merged.notifyNewMail, true)
-    clientId = String(merged.clientId || "")
-    clientSecret = String(merged.clientSecret || "")
-    configured = clientId !== ""
+    email = String(merged.email || "")
+    appPassword = String(merged.appPassword || "")
+    configured = email !== "" && appPassword !== ""
 
     if (timer.running)
       timer.interval = pollIntervalSec * 1000
@@ -210,8 +210,8 @@ Item {
     runHelper([
       "status",
       "--state-file", stateFile,
-      "--client-id", clientId,
-      "--client-secret", clientSecret,
+      "--email", email,
+      "--password", appPassword,
       "--query", query,
       "--max-messages", String(maxMessages)
     ], statusProc)
@@ -223,8 +223,8 @@ Item {
     runHelper([
       "login",
       "--state-file", stateFile,
-      "--client-id", clientId,
-      "--client-secret", clientSecret
+      "--email", email,
+      "--password", appPassword
     ], actionProc)
   }
 
@@ -252,8 +252,8 @@ Item {
     runHelper([
       "message",
       "--state-file", stateFile,
-      "--client-id", clientId,
-      "--client-secret", clientSecret,
+      "--email", email,
+      "--password", appPassword,
       "--message-id", id
     ], messageProc)
   }
@@ -265,8 +265,8 @@ Item {
     runHelper([
       "mark-read",
       "--state-file", stateFile,
-      "--client-id", clientId,
-      "--client-secret", clientSecret,
+      "--email", email,
+      "--password", appPassword,
       "--message-id", id
     ], actionProc)
   }
