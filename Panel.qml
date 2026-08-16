@@ -191,8 +191,6 @@ Panel {
                 delegate: Button {
                   required property var modelData
                   width: parent.width
-                  checkable: true
-                  checked: root.gmailService && root.gmailService.selectedMessageId === String(modelData.id || "")
                   text: (modelData.from || modelData.subject || "Message")
                     + (modelData.subject ? "\n" + modelData.subject : "")
                   onClicked: root.selectMessage(modelData)
