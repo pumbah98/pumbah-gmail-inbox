@@ -282,12 +282,13 @@ Panel {
 
                 delegate: Rectangle {
                   required property var modelData
+                  property bool hovered: false
                   width: parent.width
                   height: Style.space(52)
                   radius: Style.cornerRadius
                   color: root.selectedMessageId === String(modelData.id || "")
                     ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.16)
-                    : "transparent"
+                    : (hovered ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.10) : "transparent")
 
                   Column {
                     anchors.fill: parent
@@ -315,7 +316,11 @@ Panel {
 
                   MouseArea {
                     anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: parent.hovered = true
+                    onExited: parent.hovered = false
                     onClicked: root.selectMessage(modelData)
+                    onDoubleClicked: root.openSelectedInBrowser()
                   }
 
                 }
