@@ -177,6 +177,11 @@ Panel {
         text: root.authenticated ? "Logout" : "Login"
         enabled: !root.busy
         onClicked: root.authenticated ? root.logout() : root.login()
+        MouseArea {
+          anchors.fill: parent
+          enabled: !root.busy
+          onClicked: root.authenticated ? root.logout() : root.login()
+        }
       }
 
       Button {
@@ -225,6 +230,10 @@ Panel {
           Button {
             text: "Save"
             onClicked: root.saveCredentials()
+            MouseArea {
+              anchors.fill: parent
+              onClicked: root.saveCredentials()
+            }
           }
         }
       }
