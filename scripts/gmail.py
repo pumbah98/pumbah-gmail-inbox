@@ -83,8 +83,12 @@ def fetch_message(client: imaplib.IMAP4_SSL, uid: bytes, full: bool = False) -> 
         raise RuntimeError("Could not read message")
     raw = b""
     for item in data:
-        if isinstance(item, tuple):
-            raw += item[1]
+        if not isinstance(item, tuple):
+            continue
+        descriptor = item[0].upper()
+        if (full and b"RFC822" in descriptor) or (not full and b"HEADER" in descriptor):
+            raw = item[1]
+            break
     message = email.message_from_bytes(raw)
     body = ""
     if full:
@@ -97,9 +101,9 @@ def fetch_message(client: imaplib.IMAP4_SSL, uid: bytes, full: bool = False) -> 
             payload = message.get_payload(decode=True)
             if isinstance(payload, bytes):
                 body = payload.decode(message.get_content_charset() or "utf-8", errors="replace")
-    sender = decode_header(message.get("From"))
+    sender = decode_header(message.get("From") or message.get("Reply-To"))
     subject = decode_header(message.get("Subject")) or "(no subject)"
-    date = decode_header(message.get("Date"))
+    date = decode_header(message.get("Date") or message.get("Received"))
     return {
         "id": uid.decode(),
         "threadId": uid.decode(),
