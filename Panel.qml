@@ -393,15 +393,18 @@ Panel {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
             Text {
-              width: parent.width
+              width: Math.max(1, parent.width)
               text: root.messageLoading ? "Loading message..." : root.selectedBody
               color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
               wrapMode: Text.WrapAtWordBoundaryOrAnywhere
               textFormat: Text.PlainText
+              clip: true
             }
           }
 
