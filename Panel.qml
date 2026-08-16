@@ -197,36 +197,6 @@ Panel {
                     + (modelData.subject ? "\n" + modelData.subject : "")
                   onClicked: root.selectMessage(modelData)
 
-                  contentItem: Column {
-                    anchors.fill: parent
-                    spacing: 2
-
-                    Text {
-                      text: modelData.from || "Unknown sender"
-                      color: checked ? root.accent : root.foreground
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.body
-                      elide: Text.ElideRight
-                    }
-
-                    Text {
-                      text: modelData.subject || "(no subject)"
-                      color: root.dim
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
-                      elide: Text.ElideRight
-                    }
-
-                    Text {
-                      text: modelData.snippet || ""
-                      color: root.dim
-                      font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
-                      elide: Text.ElideRight
-                      maximumLineCount: 2
-                      wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                    }
-                  }
                 }
               }
 
